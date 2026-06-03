@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+     <link rel="stylesheet" href="digi.css">
+    
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>DigiSegment – Interactive 7-Segment LED Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+</head>
+<body>
+ 
+<!-- ══════════════ LOADING SCREEN ══════════════ -->
+<div id="loader">
+  <div class="loader-logo">DIGI<span style="color:#fff">SEGMENT</span></div>
+  <div class="loader-sub">Initializing Simulator…</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-dots">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+</div>
+
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">DIGI<span>SEGMENT</span></div>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#simulator">Simulator</a>
+      <a href="#truth">Truth Table</a>
+      <a href="#pins">Pins</a>
+      <a href="#education">Learn</a>
+      <a href="#circuit">Circuit</a>
+      <a href="#quiz">Quiz</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-btn no-sel" id="themeBtn" title="Toggle theme" onclick="toggleTheme()"></button>
+      <div class="hamburger no-sel" id="hamBtn" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#home" onclick="toggleMenu()">Home</a>
+    <a href="#simulator" onclick="toggleMenu()">Simulator</a>
+    <a href="#truth" onclick="toggleMenu()">Truth Table</a>
+    <a href="#pins" onclick="toggleMenu()">Pin Mapping</a>
+    <a href="#education" onclick="toggleMenu()">Learn</a>
+    <a href="#circuit" onclick="toggleMenu()">Circuit</a>
+    <a href="#quiz" onclick="toggleMenu()">Quiz</a>
+  </div>
+</nav>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section id="home">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow1"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-tag">ECE · Digital Electronics Laboratory</div>
+  <h1 class="hero-title">Digi<span>Segment</span></h1>
+  <p class="hero-sub">Interactive 7-Segment LED Display Simulator</p>
+  <p class="hero-desc">Master segment activation, BCD decoding, and driver logic through an immersive real-time visual simulator — no hardware, no barriers, just pure learning.</p>
+  <a href="#simulator" class="btn-cta">⚡ Start Simulation</a>
+  <div class="hero-stats">
+    <div class="hstat"><div class="hstat-n">7</div><div class="hstat-l">Segments</div></div>
+    <div class="hstat"><div class="hstat-n">10</div><div class="hstat-l">Digits</div></div>
+    <div class="hstat"><div class="hstat-n">2</div><div class="hstat-l">Driver Modes</div></div>
+    <div class="hstat"><div class="hstat-n">∞</div><div class="hstat-l">Learning</div></div>
+  </div>
+  <div class="hero-scroll"><span>Scroll</span><div class="scroll-arrow"></div></div>
+</section>
+
+<!-- ══════════════ SIMULATOR ══════════════ -->
+<section id="simulator" class="section section-alt">
+<div class="container reveal">
+  <div class="sec-head">
+    <div class="sec-tag">// Interactive Demo</div>
+    <h2 class="sec-title">7-Segment Simulator</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="sim-grid">
+    <!-- DISPLAY -->
+    <div class="glass-card display-stage">
+      <div class="display-stage-label">Live Display Output</div>
+      <div class="seg-wrap">
+        <div class="seg-bg"></div>
+        <div class="seg7" id="mainSeg">
+          <div class="seg sh sa" id="ms-a"></div>
+          <div class="seg sv sf" id="ms-f"></div>
+          <div class="seg sv sb" id="ms-b"></div>
+          <div class="seg sh sg" id="ms-g"></div>
+          <div class="seg sv se" id="ms-e"></div>
+          <div class="seg sv sc" id="ms-c"></div>
+          <div class="seg sh sd" id="ms-d"></div>
+        </div>
+      </div>
+      <div class="digit-btns" id="digitBtns"></div>
+      <div class="sim-btns">
+        <button class="btn-reset" onclick="resetSim()">⟳ Reset</button>
+        <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">▶ Auto Run</button>
+      </div>
+    </div>
+    <!-- SIDE PANEL -->
+    <div class="side-panel">
+      <!-- CA/CC toggle -->
+      <div class="glass-card sp-card">
+        <div class="sp-label">// Display Mode</div>
+        <div class="toggle-row">
+          <span class="tgl-lbl on" id="lCA">COMMON ANODE</span>
+          <label class="tgl-switch">
+            <input type="checkbox" id="modeChk" onchange="onModeChange()">
+            <div class="tgl-track"></div>
+            <div class="tgl-thumb"></div>
+          </label>
+          <span class="tgl-lbl off" id="lCC">COMMON CATHODE</span>
+        </div>
+        <div class="mode-pill ca" id="modePill">ACTIVE: COMMON ANODE (CA)</div>
+        <div class="mode-explain" id="modeExplain">In CA mode, all anodes share +Vcc. A segment turns ON when its pin is driven LOW (Logic 0).</div>
+      </div>
+      <!-- Active segments -->
+      <div class="glass-card sp-card">
+        <div class="sp-label">// Active Segments</div>
+        <div class="seg-chips" id="segChips"></div>
+        <div class="cur-digit-row" style="margin-top:14px">Current Digit: <span id="curDig">–</span></div>
+      </div>
+      <!-- BCD -->
+      <div class="glass-card sp-card">
+        <div class="sp-label">// BCD Input (B3 B2 B1 B0)</div>
+        <div class="bcd-row" id="bcdRow">
+          <div class="bcd-bit"><div class="bcd-val" id="bv3">–</div><div class="bcd-name">B3</div></div>
+          <div class="bcd-bit"><div class="bcd-val" id="bv2">–</div><div class="bcd-name">B2</div></div>
+          <div class="bcd-bit"><div class="bcd-val" id="bv1">–</div><div class="bcd-name">B1</div></div>
+          <div class="bcd-bit"><div class="bcd-val" id="bv0">–</div><div class="bcd-name">B0</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════ TRUTH TABLE ══════════════ -->
+<section id="truth" class="section">
+<div class="container reveal">
+  <div class="sec-head">
+    <div class="sec-tag">// Reference Data</div>
+    <h2 class="sec-title">Truth Table</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="glass-card tt-wrap">
+    <table>
+      <thead><tr>
+        <th>DIGIT</th><th>B3</th><th>B2</th><th>B1</th><th>B0</th>
+        <th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>f</th><th>g</th>
+        <th>ACTIVE SEGS</th>
+      </tr></thead>
+      <tbody id="ttBody"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════ PIN MAPPING ══════════════ -->
+<section id="pins" class="section section-alt">
+<div class="container reveal">
+  <div class="sec-head">
+    <div class="sec-tag">// Hardware Reference</div>
+    <h2 class="sec-title">Pin Mapping</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="pin-grid" id="pinGrid"></div>
+</div>
+</section>
+
+<!-- ══════════════ EDUCATION ══════════════ -->
+<section id="education" class="section">
+<div class="container reveal">
+  <div class="sec-head">
+    <div class="sec-tag">// Learn the Concepts</div>
+    <h2 class="sec-title">How It Works</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="edu-grid" id="eduGrid"></div>
+</div>
+</section>
+
+<!-- ══════════════ CIRCUIT DIAGRAM ══════════════ -->
+<section id="circuit" class="section section-alt">
+<div class="container reveal">
+  <div class="sec-head">
+    <div class="sec-tag">// System Architecture</div>
+    <h2 class="sec-title">Circuit Diagram</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="glass-card circuit-box">
+    <div class="circuit-title">// BCD Decoder → Resistors → 7-Segment Display</div>
+    <div class="circuit-svg-wrap">
+<svg class="circuit" viewBox="0 0 860 340" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0,8 3,0 6" fill="#ff2020" opacity=".7"/>
+    </marker>
+  </defs>
+  <!-- POWER SUPPLY -->
+  <rect x="10" y="110" width="110" height="100" rx="5" fill="rgba(255,32,32,.06)" stroke="rgba(255,32,32,.3)" stroke-width="1.2"/>
+  <text x="65" y="135" font-family="Orbitron,sans-serif" font-size="9" fill="#ff2020" text-anchor="middle" font-weight="700">POWER</text>
+  <text x="65" y="150" font-family="Orbitron,sans-serif" font-size="9" fill="#ff2020" text-anchor="middle" font-weight="700">SUPPLY</text>
+  <text x="65" y="170" font-family="Share Tech Mono,monospace" font-size="8.5" fill="#a0b0c4" text-anchor="middle">+5V DC</text>
+  <text x="65" y="185" font-family="Share Tech Mono,monospace" font-size="8.5" fill="#a0b0c4" text-anchor="middle">GND</text>
+  <text x="65" y="200" font-family="Share Tech Mono,monospace" font-size="8" fill="#5a6880" text-anchor="middle">VCC / 0V</text>
+  <!-- arrow PS → BCD -->
+  <line x1="120" y1="160" x2="178" y2="160" stroke="#ff2020" stroke-width="1.5" stroke-opacity=".6" marker-end="url(#arr)"/>
+  <!-- BCD IC -->
+  <rect x="180" y="80" width="150" height="160" rx="5" fill="rgba(255,170,0,.05)" stroke="rgba(255,170,0,.4)" stroke-width="1.2"/>
+  <text x="255" y="110" font-family="Orbitron,sans-serif" font-size="9.5" fill="#ffaa00" text-anchor="middle" font-weight="700">BCD DECODER</text>
+  <text x="255" y="126" font-family="Share Tech Mono,monospace" font-size="8" fill="#a0b0c4" text-anchor="middle">CD4511 / 74HC4511</text>
+  <text x="255" y="148" font-family="Share Tech Mono,monospace" font-size="7.5" fill="#5a6880" text-anchor="middle">Inputs:  B3 B2 B1 B0</text>
+  <text x="255" y="162" font-family="Share Tech Mono,monospace" font-size="7.5" fill="#5a6880" text-anchor="middle">Outputs: a b c d e f g</text>
+  <text x="255" y="178" font-family="Share Tech Mono,monospace" font-size="7.5" fill="#5a6880" text-anchor="middle">BCD → 7-seg logic</text>
+  <text x="255" y="195" font-family="Share Tech Mono,monospace" font-size="7" fill="#5a6880" text-anchor="middle">LT / BL / LE pins</text>
+  <text x="255" y="210" font-family="Share Tech Mono,monospace" font-size="7" fill="#5a6880" text-anchor="middle">CMOS 4000 series</text>
+  <!-- 4-bit BCD label on left -->
+  <text x="175" y="75" font-family="Share Tech Mono,monospace" font-size="7" fill="#5a6880">4-bit BCD input</text>
+  <!-- arrow BCD → RES -->
+  <line x1="330" y1="160" x2="398" y2="160" stroke="#ffaa00" stroke-width="1.5" stroke-opacity=".6" marker-end="url(#arr)"/>
+  <!-- RESISTORS -->
+  <rect x="400" y="80" width="120" height="160" rx="5" fill="rgba(0,229,255,.04)" stroke="rgba(0,229,255,.3)" stroke-width="1.2"/>
+  <text x="460" y="110" font-family="Orbitron,sans-serif" font-size="9" fill="#00e5ff" text-anchor="middle" font-weight="700">RESISTORS</text>
+  <text x="460" y="126" font-family="Share Tech Mono,monospace" font-size="8" fill="#a0b0c4" text-anchor="middle">7 × 220Ω</text>
+  <text x="460" y="145" font-family="Share Tech Mono,monospace" font-size="7.5" fill="#5a6880" text-anchor="middle">One per segment</text>
+  <text x="460" y="160" font-family="Share Tech Mono,monospace" font-size="7.5" fill="#5a6880" text-anchor="middle">Limits LED current</text>
+  <text x="460" y="176" font-family="Share Tech Mono,monospace" font-size="7.5" fill="#5a6880" text-anchor="middle">R = (Vs – Vf) / If</text>
+  <text x="460" y="192" font-family="Share Tech Mono,monospace" font-size="7.5" fill="#5a6880" text-anchor="middle">= (5–2) / 15mA</text>
+  <text x="460" y="208" font-family="Share Tech Mono,monospace" font-size="7.5" fill="#00e5ff" text-anchor="middle">≈ 200–220 Ω</text>
+  <!-- arrow RES → 7seg -->
+  <line x1="520" y1="160" x2="598" y2="160" stroke="#00e5ff" stroke-width="1.5" stroke-opacity=".6" marker-end="url(#arr)"/>
+  <!-- 7-SEG DISPLAY SVG -->
+  <rect x="600" y="60" width="180" height="200" rx="5" fill="rgba(255,32,32,.05)" stroke="rgba(255,32,32,.35)" stroke-width="1.2"/>
+  <text x="690" y="85" font-family="Orbitron,sans-serif" font-size="9" fill="#ff2020" text-anchor="middle" font-weight="700">7-SEGMENT</text>
+  <text x="690" y="99" font-family="Orbitron,sans-serif" font-size="9" fill="#ff2020" text-anchor="middle" font-weight="700">DISPLAY</text>
+  <!-- mini display -->
+  <g transform="translate(650,110)" filter="url(#glow)">
+    <rect x="10" y="0" width="58" height="8" rx="2" fill="#ff2020" opacity=".85"/>
+    <rect x="4" y="10" width="8" height="54" rx="2" fill="#ff2020" opacity=".85"/>
+    <rect x="62" y="10" width="8" height="54" rx="2" fill="#ff2020" opacity=".85"/>
+    <rect x="10" y="62" width="58" height="8" rx="2" fill="#ff2020" opacity=".85"/>
+    <rect x="4" y="74" width="8" height="54" rx="2" fill="#ff2020" opacity=".85"/>
+    <rect x="62" y="74" width="8" height="54" rx="2" fill="#ff2020" opacity=".85"/>
+    <rect x="10" y="126" width="58" height="8" rx="2" fill="#ff2020" opacity=".85"/>
+  </g>
+  <text x="690" y="262" font-family="Share Tech Mono,monospace" font-size="7.5" fill="#5a6880" text-anchor="middle">CA or CC type</text>
+  <!-- labels top -->
+  <text x="65" y="30" font-family="Share Tech Mono,monospace" font-size="8" fill="#5a6880" text-anchor="middle">① Power</text>
+  <text x="255" y="30" font-family="Share Tech Mono,monospace" font-size="8" fill="#5a6880" text-anchor="middle">② IC Decoder</text>
+  <text x="460" y="30" font-family="Share Tech Mono,monospace" font-size="8" fill="#5a6880" text-anchor="middle">③ Current Limit</text>
+  <text x="690" y="30" font-family="Share Tech Mono,monospace" font-size="8" fill="#5a6880" text-anchor="middle">④ Display</text>
+  <!-- flow label -->
+  <text x="430" y="310" font-family="Share Tech Mono,monospace" font-size="8" fill="rgba(255,32,32,.4)" text-anchor="middle">── Signal Flow: BCD Input → Decoded Segment Drive → Current Limited → LED Display ──</text>
+</svg>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════ QUIZ ══════════════ -->
+<section id="quiz" class="section">
+<div class="container reveal">
+  <div class="sec-head">
+    <div class="sec-tag">// Test Your Knowledge</div>
+    <h2 class="sec-title">Quick Quiz</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="quiz-inner">
+    <div class="quiz-scores">
+      <div class="qstat"><div class="qstat-n c" id="qC">0</div><div class="qstat-l">Correct</div></div>
+      <div class="qstat"><div class="qstat-n w" id="qW">0</div><div class="qstat-l">Wrong</div></div>
+      <div class="qstat"><div class="qstat-n t" id="qT">0</div><div class="qstat-l">Total</div></div>
+    </div>
+    <div class="glass-card quiz-card">
+      <div class="quiz-q" id="quizQ">Loading question…</div>
+      <div class="quiz-display">
+        <div class="q7" id="quizSeg">
+          <div class="seg sh sa" id="qs-a"></div>
+          <div class="seg sv sf" id="qs-f"></div>
+          <div class="seg sv sb" id="qs-b"></div>
+          <div class="seg sh sg" id="qs-g"></div>
+          <div class="seg sv se" id="qs-e"></div>
+          <div class="seg sv sc" id="qs-c"></div>
+          <div class="seg sh sd" id="qs-d"></div>
+        </div>
+      </div>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-fb" id="quizFb"></div>
+      <button class="quiz-next" id="quizNextBtn" style="display:none" onclick="nextQ()">NEXT →</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">DIGI<span>SEGMENT</span></div>
+        <div class="footer-tagline">Interactive 7-Segment LED Display Simulator<br/>ECE Digital Electronics Laboratory</div>
+      </div>
+      <div>
+        <div class="footer-col-title">// Team & Event</div>
+        <div class="footer-info">
+          <p><strong>Team:</strong> RISKRESOLVERS</p>
+          <p><strong>Event:</strong> Hackathon-BITsathy-May-2026</p>
+          <p><strong>Subject:</strong> Digital Electronic Circuits Lab</p>
+          <p><strong>Dept:</strong> Electronics &amp; Communication Eng.</p>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">// Links</div>
+        <div class="footer-links">
+          <a href="https://github.com" target="_blank">GitHub Repository</a>
+          <a href="https://linkedin.com" target="_blank">LinkedIn Profile</a>
+          <a href="#simulator">Try Simulator</a>
+          <a href="#quiz">Take Quiz</a>
+          <a href="#education">Learn More</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 RISKRESOLVERS · All rights reserved</div>
+      <div class="footer-badge">HACKATHON-BITSATHY-2026</div>
+    </div>
+  </div>
+</footer>
+
+<!-- SOUND TOGGLE -->
+<button class="sound-btn no-sel" id="soundBtn" title="Toggle sound" onclick="toggleSound()">🔊</button>
+
+<script src="digi.js"></script>
+</body>
+</html>
